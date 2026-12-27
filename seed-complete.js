@@ -1,9 +1,17 @@
 // seed-complete.js — Comprehensive Firestore seeding for all collections
+// SECURITY: demo/test account passwords are NOT committed to this repository.
+// Before running the seeder against your own Firebase project, supply them locally at runtime, e.g. in the browser console:
+//   window.__DEMO_SEED_PASSWORDS__ = { admin: '<ADMIN_PASSWORD>', teacher: '<TEACHER_PASSWORD>', student: '<STUDENT_PASSWORD>' };
+window.getDemoSeedPassword = window.getDemoSeedPassword || function (key) {
+  const passwords = window.__DEMO_SEED_PASSWORDS__;
+  return passwords && typeof passwords[key] === 'string' ? passwords[key].trim() : '';
+};
+
 window.SeedData = {
   testAccounts: [
     {
       email: 'admin@edumanage.com',
-      password: 'Admin@2025',
+      passwordKey: 'admin',
       role: 'admin',
       fullName: 'Botir Rahimov',
       faculty: 'Axborot texnologiyalari',
@@ -11,7 +19,7 @@ window.SeedData = {
     },
     {
       email: 'teacher@edumanage.com',
-      password: 'Teacher@2025',
+      passwordKey: 'teacher',
       role: 'oquvchi',
       fullName: 'Sardor Toshmatov',
       subject: 'Veb dasturlash',
@@ -20,7 +28,7 @@ window.SeedData = {
     },
     {
       email: 'student1@edumanage.com',
-      password: 'Student@2025',
+      passwordKey: 'student',
       role: 'talaba',
       fullName: 'Alisher Nazarov',
       group: 'KI-31',
@@ -35,7 +43,7 @@ window.SeedData = {
     },
     {
       email: 'student2@edumanage.com',
-      password: 'Student@2025',
+      passwordKey: 'student',
       role: 'talaba',
       fullName: 'Malika Yusupova',
       group: 'KI-31',
@@ -120,11 +128,25 @@ window.SeedData = {
     const db = firebase.firestore();
     const userMap = {};
 
+    // Resolve demo passwords from the local, uncommitted runtime config (never hard-coded here)
+    const accounts = this.testAccounts.map((account) => ({
+      ...account,
+      password: window.getDemoSeedPassword(account.passwordKey)
+    }));
+    const missingPasswords = accounts.filter((a) => !a.password).map((a) => a.email);
+    if (missingPasswords.length) {
+      const message = "Demo hisoblar parollari sozlanmagan. window.__DEMO_SEED_PASSWORDS__ = { admin, teacher, student } ni kiriting.";
+      console.error('[SeedData] Missing demo seed passwords for: ' + missingPasswords.join(', ') + '. ' + message);
+      if (onProgress) onProgress(message, 0);
+      results.failed.push('✗ ' + message);
+      return results;
+    }
+
     console.log('[SeedData] Starting comprehensive seeding...');
 
     // STEP 1: Create test accounts
-    for (let i = 0; i < this.testAccounts.length; i++) {
-      const account = this.testAccounts[i];
+    for (let i = 0; i < accounts.length; i++) {
+      const account = accounts[i];
       try {
         if (onProgress) {
           onProgress(`${account.fullName} yaratilmoqda...`, Math.round((i / this.testAccounts.length) * 15));

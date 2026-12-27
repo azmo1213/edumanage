@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edumanage-v3';
+const CACHE_NAME = 'edumanage-v4';
 const urlsToCache = [
   '/edumanage/',
   '/edumanage/index.html',
@@ -7,6 +7,7 @@ const urlsToCache = [
   '/edumanage/db.js',
   '/edumanage/auth.js',
   '/edumanage/seed.js',
+  '/edumanage/seed-complete.js',
   '/edumanage/firebase-config.js',
   '/edumanage/manifest.json',
   '/edumanage/favicon.svg',

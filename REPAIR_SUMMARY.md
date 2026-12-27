@@ -4,6 +4,10 @@
 
 This document outlines all repairs made to the EduManage Mobile Progressive Web App to make it fully functional with Firestore data.
 
+> **Note (security patch):** hard-coded demo passwords were removed from the code and docs, and the
+> login-time auto-seeding was removed. Seeding now happens only through an explicit `SeedData.run()`
+> call after setting `window.__DEMO_SEED_PASSWORDS__` locally — see the English overview in [README.md](README.md).
+
 ---
 
 ## 1. Issues Fixed
@@ -55,12 +59,12 @@ New `/firestore.rules` includes:
 
 ## 2. Test Accounts Created
 
-All accounts automatically seeded when logging in with email for the first time:
+These accounts are created only by an explicit `SeedData.run()` call (passwords supplied locally at runtime as `<DEMO_PASSWORD>` values):
 
 ### Admin
 ```
 Email: admin@edumanage.com
-Password: Admin@2025
+Password: <DEMO_PASSWORD>
 Role: admin
 Name: Botir Rahimov
 ```
@@ -68,7 +72,7 @@ Name: Botir Rahimov
 ### Teacher
 ```
 Email: teacher@edumanage.com
-Password: Teacher@2025
+Password: <DEMO_PASSWORD>
 Role: oquvchi
 Name: Sardor Toshmatov
 Subject: Veb dasturlash
@@ -77,7 +81,7 @@ Subject: Veb dasturlash
 ### Student 1
 ```
 Email: student1@edumanage.com
-Password: Student@2025
+Password: <DEMO_PASSWORD>
 Role: talaba
 Name: Alisher Nazarov
 Group: KI-31
@@ -88,7 +92,7 @@ Attendance: 94%
 ### Student 2
 ```
 Email: student2@edumanage.com
-Password: Student@2025
+Password: <DEMO_PASSWORD>
 Role: talaba
 Name: Malika Yusupova
 Group: KI-31
@@ -250,21 +254,16 @@ Attendance: 88%
 2. Right-click index.html → **Open with Live Server**
 3. App opens at `http://localhost:5500`
 
-### Step 3: Test Seeding (First-Time Login)
-1. Enter: `student1@edumanage.com`
-2. Password: `Student@2025`
-3. Click **Kirish** (Login)
-4. **Wait 3-5 seconds** - the app will:
-   - Detect this is a test account
-   - Seed all collections to Firestore
-   - Show console logs: `[SeedData] ...`
-   - Automatically retry login after seeding
-   - You'll be logged in as student
+### Step 3: Seed Demo Data (explicit action)
+1. Open the browser console on `index.html`
+2. Run: `window.__DEMO_SEED_PASSWORDS__ = { admin: '…', teacher: '…', student: '…' }; await SeedData.run();`
+3. Watch console logs: `[SeedData] ...` — all collections are written to Firestore
+4. Log in normally with `student1@edumanage.com` and its password (login never seeds by itself)
 
 ### Step 4: Test Each Role
 
 #### 🎓 Student Testing
-**Login**: `student1@edumanage.com` / `Student@2025`
+**Login**: `student1@edumanage.com` / `<DEMO_PASSWORD>`
 
 **Verify in Dashboard**:
 - ✓ GPA: 3.72 displayed
@@ -277,7 +276,7 @@ Attendance: 88%
 - ✓ Tasks: To-do items show
 
 #### 👨‍🏫 Teacher Testing
-**Login**: `teacher@edumanage.com` / `Teacher@2025`
+**Login**: `teacher@edumanage.com` / `<DEMO_PASSWORD>`
 
 **Verify in Dashboard**:
 - ✓ Groups: Can see KI-31, KI-32 groups
@@ -286,7 +285,7 @@ Attendance: 88%
 - ✓ Statistics: Shows teacher dashboard stats
 
 #### 👨‍💼 Admin Testing
-**Login**: `admin@edumanage.com` / `Admin@2025`
+**Login**: `admin@edumanage.com` / `<DEMO_PASSWORD>`
 
 **Verify in Dashboard**:
 - ✓ All users visible (4 total)

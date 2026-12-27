@@ -52,7 +52,7 @@
             </div>
             <button id="login-button" style="width:100%;padding:14px 16px;border:none;border-radius:14px;background:var(--primary);color:#fff;font-weight:700;cursor:pointer;">Kirish</button>
             <p id="login-error" class="login-error" style="display:none;color:var(--error);margin-top:14px;font-weight:600;"></p>
-            <p style="margin-top:18px;color:var(--text-muted);font-size:0.9rem;line-height:1.5;">admin@edumanage.com / Admin@2025</p>
+            <p style="margin-top:18px;color:var(--text-muted);font-size:0.9rem;line-height:1.5;">Tashkiliy hisobingizdan foydalaning yoki administratorga murojaat qiling.</p>
         </div>
     </div>
 
@@ -220,6 +220,10 @@
     <script src="seed.js"></script>    <script src="seed-complete.js"></script>    <script src="app.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const appContainer = document.querySelector('.app-container');
+            if (appContainer) {
                 appContainer.style.display = 'none';
             }
 
@@ -248,3 +252,5 @@
             }
         });
     </script>
+</body>
+</html>

@@ -46,43 +46,9 @@
     };
 
     const Auth = {
-        seedAttempted: false,
-        TEST_ACCOUNTS: [
-            'admin@edumanage.com',
-            'teacher@edumanage.com',
-            'student1@edumanage.com',
-            'student2@edumanage.com'
-        ],
-
-        async ensureSeededIfTestAccount(email) {
-            if (this.seedAttempted) {
-                console.log('[Auth] Seeding already attempted, skipping');
-                return;
-            }
-            const cleanEmail = email.trim().toLowerCase();
-            console.log('[Auth] Checking if test account:', cleanEmail);
-            if (!this.TEST_ACCOUNTS.includes(cleanEmail)) {
-                console.log('[Auth] Not a test account, skipping seeding');
-                return;
-            }
-            if (typeof window.SeedData === 'object' && typeof window.SeedData.run === 'function') {
-                this.seedAttempted = true;
-                console.log('[Auth] Starting seeding for test accounts...');
-                try {
-                    await window.SeedData.run((message) => {
-                        console.log('[SeedData]', message);
-                    });
-                    console.log('[Auth] Seeding completed successfully, waiting for Firebase...');
-                    // Wait a bit for Firebase to propagate
-                    await new Promise(resolve => setTimeout(resolve, 2000));
-                    console.log('[Auth] Ready to retry login');
-                } catch (seedError) {
-                    console.error('[Auth] Seeding failed:', seedError);
-                }
-            } else {
-                console.error('[Auth] SeedData not available');
-            }
-        },
+        // SECURITY NOTE: demo/test accounts are NOT auto-created from the browser anymore.
+        // A failed login never triggers seeding; seeding is an explicit admin action
+        // (window.SeedData.run) that needs locally supplied demo passwords.
 
         login: async function(email, password) {
           try {
@@ -110,41 +76,6 @@
             return { success: true, user: userData };
 
           } catch(e) {
-            console.error('[Auth] Initial login error:', e.code, e.message);
-            
-            // Try seeding for test accounts if user not found or credentials invalid
-            if (e.code === 'auth/user-not-found' || e.code === 'auth/invalid-credential') {
-                console.log('[Auth] Attempting to seed test account...');
-                await this.ensureSeededIfTestAccount(email);
-                if (this.seedAttempted) {
-                    try {
-                        console.log('[Auth] Retrying login after seeding...');
-                        const retryResult = await firebase.auth()
-                            .signInWithEmailAndPassword(email.trim().toLowerCase(), password.trim());
-
-                        const retryDoc = await firebase.firestore()
-                            .collection('users')
-                            .doc(retryResult.user.uid)
-                            .get();
-
-                        if (!retryDoc.exists) {
-                            await firebase.auth().signOut();
-                            throw new Error('Foydalanuvchi topilmadi');
-                        }
-
-                        const userData = { uid: retryResult.user.uid, ...retryDoc.data() };
-                        sessionStorage.setItem('edu-session', JSON.stringify(userData));
-                        console.log('[Auth] login success after seeding, role:', userData.role);
-                        return { success: true, user: userData };
-                    } catch (retryError) {
-                        console.error('[Auth] Login retry failed:', retryError.code, retryError.message);
-                        e = retryError;
-                    }
-                } else {
-                    console.log('[Auth] Seeding was not attempted (not a test account or SeedData unavailable)');
-                }
-            }
-
             console.error('[Auth] login error:', e.code, e.message);
             const errors = {
               'auth/invalid-email':      "Email formati noto'g'ri",
@@ -220,11 +151,7 @@
             return { success: true };
         },
 
-        bulkCreate: async function(users, onProgress) {
-            console.log('[Auth] bulkCreate:', users);
-            if (onProgress) onProgress('Bajarilyapmoz...', 100);
-            return { success: true, created: users.length };
-        },
+        createUserWithEmail: async function(email, fullName, role, extra) {
             try {
                 const tempPassword = 'TempPass@' + Math.random().toString(36).slice(2, 8);
                 const result = await firebase.auth().createUserWithEmailAndPassword(email, tempPassword);

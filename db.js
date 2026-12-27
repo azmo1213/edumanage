@@ -227,7 +227,7 @@
                 return [];
             }
             const groupData = groupDoc.data();
-            const users = window.Auth ? window.Auth.getAllUsers() : [];
+            const users = window.Auth ? ((await window.Auth.getAllUsers()) || []) : [];
             return users.filter((user) => user.role === 'talaba' && groupData.students?.includes(user.id));
         },
 

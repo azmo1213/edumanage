@@ -807,7 +807,7 @@ const initApp = () => {
 
     const renderAdminDashboard = async () => {
         const session = window.Auth.getSession();
-        const users = window.Auth.getAllUsers();
+        const users = (await window.Auth.getAllUsers()) || [];
         let courses = [];
         try {
             courses = await MockDB.getCourses();
@@ -865,9 +865,9 @@ const initApp = () => {
         `;
     };
 
-    const renderUsersPage = () => {
+    const renderUsersPage = async () => {
         const session = window.Auth.getSession();
-        const users = window.Auth.getAllUsers();
+        const users = (await window.Auth.getAllUsers()) || [];
         const el = document.getElementById('main-content');
         el.innerHTML = `
             <div class="page users-page fade-in">

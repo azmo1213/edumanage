@@ -18,29 +18,31 @@
 4. Opens at: http://localhost:5500
 ```
 
-### Step 3: Test First Login (Triggers Seeding)
-```
-Email: student1@edumanage.com
-Password: Student@2025
+### Step 3: Seed Demo Data (explicitly), then Log In
+> Demo passwords are not stored in this repository and a failed login no longer seeds anything.
 
-⏳ Wait 3-5 seconds for seeding
-✅ Auto-login after seed complete
+In the browser console (with index.html open), supply demo passwords locally and run the seeder once:
+```js
+window.__DEMO_SEED_PASSWORDS__ = { admin: '<ADMIN_PASSWORD>', teacher: '<TEACHER_PASSWORD>', student: '<STUDENT_PASSWORD>' };
+await SeedData.run();
 ```
+Then log in with `student1@edumanage.com` and the password you supplied. If the demo accounts already exist
+on your Firebase project, simply log in — no seeding step is needed.
 
 ---
 
 ## 📱 Test All 3 Roles
 
 ### 🎓 Student
-- Email: `student1@edumanage.com` / Password: `Student@2025`
+- Email: `student1@edumanage.com` / Password: `<DEMO_PASSWORD>`
 - See: GPA 3.72, Attendance 94%, 5 Courses, Schedule, Grades, Notifications
 
 ### 👨‍🏫 Teacher
-- Email: `teacher@edumanage.com` / Password: `Teacher@2025`
+- Email: `teacher@edumanage.com` / Password: `<DEMO_PASSWORD>`
 - Do: View groups, mark attendance, enter grades
 
 ### 👨‍💼 Admin
-- Email: `admin@edumanage.com` / Password: `Admin@2025`
+- Email: `admin@edumanage.com` / Password: `<DEMO_PASSWORD>`
 - See: All users, all courses, statistics
 
 ---
@@ -97,12 +99,10 @@ Password: Student@2025
 ## 🎯 Next: Test the Seeding Process
 
 1. Hard refresh browser (Ctrl+F5)
-2. Enter: `student1@edumanage.com`
-3. Password: `Student@2025`
+2. If your project has no demo data yet, seed it from the console (see Step 3)
+3. Enter: `student1@edumanage.com` and its password
 4. Click **Kirish**
-5. Watch console for seeding logs
-6. Wait for auto-login
-7. Dashboard should show student data ✅
+5. Dashboard should show student data ✅
 
 ---
 
@@ -124,13 +124,13 @@ Password: Student@2025
 
 ---
 
-## 📧 Test Accounts (Auto-created on First Login)
+## 📧 Test Accounts (created only by SeedData.run())
 
 ```
-Admin         | admin@edumanage.com         | Admin@2025
-Teacher       | teacher@edumanage.com       | Teacher@2025
-Student 1     | student1@edumanage.com      | Student@2025
-Student 2     | student2@edumanage.com      | Student@2025
+Admin         | admin@edumanage.com         | <DEMO_PASSWORD>
+Teacher       | teacher@edumanage.com       | <DEMO_PASSWORD>
+Student 1     | student1@edumanage.com      | <DEMO_PASSWORD>
+Student 2     | student2@edumanage.com      | <DEMO_PASSWORD>
 ```
 
 ---
@@ -138,9 +138,8 @@ Student 2     | student2@edumanage.com      | Student@2025
 ## ✨ Seeding Workflow
 
 ```
-Login → Not found (normal) → Detect test account → Seed DB → Auto-retry → Success!
-        ↓
-    2 second wait for Firebase propagation
+Admin action only: set window.__DEMO_SEED_PASSWORDS__ → SeedData.run() → Firestore filled
+Login is independent: login never creates accounts and never triggers seeding.
 ```
 
 ---
@@ -150,7 +149,7 @@ Login → Not found (normal) → Detect test account → Seed DB → Auto-retry 
 **seed-complete.js**
 - 9 collections worth of data
 - Uses Firestore Client SDK
-- Auto-runs on first test account login
+- Runs only when called explicitly (`SeedData.run()`); passwords come from `window.__DEMO_SEED_PASSWORDS__`
 - See: testAccounts, courseData, run()
 
 **db.js**

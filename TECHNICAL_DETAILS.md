@@ -174,46 +174,28 @@ function isStudent() {
 
 ---
 
-## Login Flow with Seeding
-
-### Sequence
+## Login Flow (current — no auto-seeding)
 
 ```
-1. User enters: student1@edumanage.com / Student@2025
-
-2. Auth.login() attempts Firebase auth
-
-3. Gets error: auth/user-not-found OR auth/invalid-credential
-
-4. Checks if email in TEST_ACCOUNTS list
-
-5. Calls Auth.ensureSeededIfTestAccount()
-
-6. SeedData.run() executes:
-   - Creates 4 Firebase Auth users
-   - Writes 9 Firestore collections
-   - Logs progress via onProgress callback
-   - Returns results: { success: [...], failed: [...] }
-
-7. Waits 2 seconds for Firestore propagation
-
-8. Retries Auth.login()
-
-9. Success! User logged in, session stored
+1. User enters email + password on the login screen
+2. Auth.login() calls firebase.auth().signInWithEmailAndPassword()
+3. Success → Firestore user document loaded → session stored → app shown
+4. Failure → a clear Uzbek error message is shown ("Email yoki parol noto'g'ri", etc.)
+   A failed login NEVER creates accounts or triggers seeding.
 ```
 
-### Error Handling
+### Demo data seeding (explicit only)
 
-**If seeding fails**:
-- Caught in try/catch block
-- Error logged to console with [SeedData] prefix
-- Returned in `results.failed` array
-- User sees error message
+```
+1. Admin sets window.__DEMO_SEED_PASSWORDS__ = { admin, teacher, student } in the console
+2. Calls SeedData.run() (console or the admin screen button)
+3. SeedData.run() creates the 4 demo auth users and writes the 9 Firestore collections
+4. Returns results: { success: [...], failed: [...] }
+```
 
-**If second login attempt fails**:
-- Normal "Email yoki parol noto'g'ri" error shown
-- User can try again
-- Check browser console for details
+> The previous auto-seed-on-failed-login flow (`TEST_ACCOUNTS` / `ensureSeededIfTestAccount`)
+> was removed in the security patch: it let anyone trigger account creation with the publicly
+> documented demo passwords.
 
 ---
 

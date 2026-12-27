@@ -1,5 +1,94 @@
 # EduManage Mobile — PWA Ta'lim Boshqaruv Tizimi
 
+> **English overview below** · O'zbekcha hujjat pastda davom etadi ↓
+
+## English Overview
+
+**EduManage Mobile** is a Progressive Web App (PWA) for running a school or university programme: students (*Talaba*), teachers (*O'qituvchi*) and administrators (*Admin*) each get a role-based workspace. It is built with plain HTML/CSS/JavaScript and Firebase (Authentication, Cloud Firestore, Cloud Functions, Hosting) — no frontend framework.
+
+> Master's thesis project (2026). It is a working prototype, not a commercial product. The public demo contains sample data only — do not enter real personal data.
+
+**Live demo:** https://azmo1213.github.io/edumanage/
+
+### Screenshot
+
+<!-- TODO: add a real screenshot as docs/screenshot-login.png, then uncomment the image below -->
+<!-- ![EduManage Mobile — login screen](docs/screenshot-login.png) -->
+_Screenshot placeholder — add `docs/screenshot-login.png` (login screen)._
+
+### Features
+
+- **Three roles** — student, teacher, admin — with role-based menus and Firestore security rules
+- **Firebase Authentication** — email/password sign-in, password reset ("Parolni unutdim?")
+- **Real-time Cloud Firestore data** — `users`, `courses`, `schedule`, `grades`, `attendance`, `groups`, `notifications`, `tasks`, `contracts`
+- **Admin dashboard** — user statistics (students / teachers / admins) and course totals
+- **User management** — add users manually or bulk-import from Excel (SheetJS) with a downloadable template
+- **Grades, attendance, schedule, contracts & payments** — per-role views
+- **Excel and PDF export** — SheetJS and jsPDF + jsPDF-AutoTable
+- **Cloud Functions** (Node.js) — `setUserRole` callable and `recalculateGPA` Firestore trigger
+- **Offline-ready PWA** — service worker cache and installable web app manifest
+- **Language** — Uzbek interface
+
+### Tech stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | HTML5, CSS3, vanilla JavaScript (no framework) |
+| Authentication | Firebase Authentication (email/password) |
+| Database | Cloud Firestore |
+| Backend | Firebase Cloud Functions (Node.js 18) |
+| Hosting | GitHub Pages demo · Firebase Hosting config included |
+| PWA | Service Worker + Web App Manifest |
+| Reporting | SheetJS (xlsx) · jsPDF + AutoTable |
+
+### Project structure
+
+```
+index.html           single-page app shell, login screen and page templates
+app.js               UI rendering and page logic
+auth.js              Firebase Auth wrapper (login, logout, reset, session helpers)
+db.js                Firestore data-access layer (MockDB)
+seed.js              optional demo-data seeder
+seed-complete.js     optional demo-data seeder (all 9 collections)
+firebase-config.js   Firebase web-app config
+firestore.rules      role-based Firestore security rules
+functions/           Cloud Functions source
+sw.js                service worker (offline cache)
+manifest.json        PWA manifest
+```
+
+### Demo accounts & seeding
+
+Demo passwords are **not** stored in this repository. Demo account emails are
+`admin@edumanage.com`, `teacher@edumanage.com`, `student1@edumanage.com`, `student2@edumanage.com`.
+
+To seed sample data against **your own** Firebase project, supply the passwords locally at runtime and call the seeder from the browser console (or the admin screen button):
+
+```js
+window.__DEMO_SEED_PASSWORDS__ = {
+  admin: '<ADMIN_PASSWORD>',
+  teacher: '<TEACHER_PASSWORD>',
+  student: '<STUDENT_PASSWORD>'
+};
+await SeedData.run();
+```
+
+A failed login never creates accounts automatically — seeding is always an explicit action.
+
+### Security notes
+
+- `firebase-config.js` holds the Firebase **web** API key, which is public by design in Firebase web apps; actual protection comes from the deployed `firestore.rules`.
+- Deploy the rules before going live: `firebase deploy --only firestore:rules`.
+- Run your own Firebase project for real data; never reuse the demo accounts.
+
+### License
+
+MIT — see [LICENSE](LICENSE).
+
+---
+
+## O'zbekcha hujjat
+
 ## Tavsif
 
 **Uzbekcha:** EduManage Mobile — talabalar, o'qituvchilar va administratorlar uchun universal ta'lim boshqaruv tizimi. Taqadim etilgan PWA (Progressive Web App) platformasi mobil qurilmalarda va veb-brauzerda bemalol ishlaydi, oflayn rejimida ham ma'lumotlarga kirish imkonini beradi. Firestore vositasida realliq vaqtda ma'lumot sinkronizatsiyasi va Firebase autentifikatsiyasi orqali xavfsiz foydalanuvchi boshqaruvini ta'minlaydi.
@@ -148,23 +237,29 @@ EduManage PWA Service Worker vositasida quyidagi funksiyalarni oflayn rejimida q
 
 ## Test Hisoblar
 
-Quyidagi test hisoblarni foydalanish:
+Demo hisoblarning parollari xavfsizlik uchun ushbu repozitoriyada saqlanmaydi.
+Demo hisoblar elektron pochta manzillari:
 
 | Email | Parol | Rol | Maqsadi |
 |-------|-------|-----|--------|
-| admin@edumanage.com | Admin@2025 | Admin | Tizim boshqaruvchisi |
-| teacher@edumanage.com | Teacher@2025 | O'qituvchi | Dars o'tkazontvchi |
-| student1@edumanage.com | Student@2025 | Talaba | Talaba (test 1) |
-| student2@edumanage.com | Student@2025 | Talaba | Talaba (test 2) |
+| admin@edumanage.com | `<DEMO_PASSWORD>` | Admin | Tizim boshqaruvchisi |
+| teacher@edumanage.com | `<DEMO_PASSWORD>` | O'qituvchi | Dars o'tkazuvchi |
+| student1@edumanage.com | `<DEMO_PASSWORD>` | Talaba | Talaba (test 1) |
+| student2@edumanage.com | `<DEMO_PASSWORD>` | Talaba | Talaba (test 2) |
 
 ### Test ma'lumotlarini yuklab olish
-Firestore'ni test ma'lumotlari bilan to'ldirish uchun:
-```bash
-# Brauzer konsolida (index.html ochildi):
-await MockDB.seedDatabase();
+Firestore'ni test ma'lumotlari bilan to'ldirish uchun parollarni faqat o'z brauzeringizda, vaqtincha kiriting
+(ular repozitoriyga saqlanmaydi) va so'ng seederni ishga tushiring:
+```js
+// Brauzer konsolida (index.html ochildi):
+window.__DEMO_SEED_PASSWORDS__ = { admin: '<ADMIN_PASSWORD>', teacher: '<TEACHER_PASSWORD>', student: '<STUDENT_PASSWORD>' };
+await SeedData.run();
 ```
 
-Yoki [seed.js](seed.js) faylini tekshiring va kerakli o'zgartirishlarni qiling.
+Batafsil: [seed-complete.js](seed-complete.js) va [seed.js](seed.js) fayllarini tekshiring.
+
+> **Eslatma:** muvaffaqiyatsiz login endi hisoblarni avtomatik yaratmaydi (avto-seed olib tashlangan).
+> Ma'lumot yuklash faqat qo'lda amalga oshiriladi.
 
 ## Tasdiqnomani olish (License)
 
